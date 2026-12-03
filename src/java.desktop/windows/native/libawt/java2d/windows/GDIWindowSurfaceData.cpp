@@ -568,7 +568,7 @@ static jint GDIWinSD_Lock(JNIEnv *env,
 
     if (lockflags & SD_LOCK_RD_WR) {
         // Do an initial clip to the client region of the window
-        RECT crect;
+        RECT crect = {0, 0, 0, 0};
         ::GetClientRect(wsdo->window, &crect);
 
         // Translate to window coords

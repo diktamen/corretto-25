@@ -362,7 +362,7 @@ AwtTextComponent::HandleEvent(MSG *msg, BOOL synthetic)
     if (msg->message == WM_RBUTTONUP ||
                (msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10 &&
                 HIBYTE(::GetKeyState(VK_SHIFT)))) {
-        POINT p;
+        POINT p = {0, 0};
         if (msg->message == WM_RBUTTONUP) {
             VERIFY(::GetCursorPos(&p));
         } else {
@@ -1123,7 +1123,7 @@ AwtTextComponent::WmContextMenu(HWND hCtrl, UINT xPos, UINT yPos) {
      * client rect.
      */
     if (p.x == -1 && p.y == -1) {
-        RECT r;
+        RECT r = {0, 0, 0, 0};
         VERIFY(::GetClientRect(GetHWnd(), &r));
         p.x = (r.left + r.right) / 2;
         p.y = (r.top + r.bottom) / 2;

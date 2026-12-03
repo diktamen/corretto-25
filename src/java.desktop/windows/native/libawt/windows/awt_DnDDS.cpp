@@ -643,7 +643,7 @@ HRESULT AwtDragSource::QueryContinueDrag(BOOL fEscapeKeyPressed, DWORD grfKeySta
 
     jint modifiers = AwtComponent::GetJavaModifiers();
 
-    POINT dragPoint;
+    POINT dragPoint = {0, 0};
 
     ::GetCursorPos(&dragPoint);
 
@@ -713,7 +713,7 @@ HRESULT AwtDragSource::GiveFeedback(DWORD dwEffect) {
 
     modifiers = AwtComponent::GetJavaModifiers();
 
-    POINT curs;
+    POINT curs = {0, 0};
 
     ::GetCursorPos(&curs);
 
@@ -736,7 +736,7 @@ HRESULT AwtDragSource::GiveFeedback(DWORD dwEffect) {
     }
 
     if (m_droptarget != NULL) {
-        RECT  rect;
+        RECT  rect = {0, 0, 0, 0};
         POINT client = curs;
         VERIFY(::ScreenToClient(m_droptarget, &client));
         VERIFY(::GetClientRect(m_droptarget, &rect));

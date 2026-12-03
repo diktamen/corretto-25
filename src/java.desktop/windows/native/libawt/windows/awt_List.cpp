@@ -259,7 +259,7 @@ void AwtList::SetMultiSelect(BOOL ms) {
     HWND parentHWnd = GetParent()->GetHWnd();
 
     /* Save old list box's attributes */
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     GetWindowRect(GetListHandle(), &rect);
     MapWindowPoints(0, parentHWnd, (LPPOINT)&rect, 2);
 
@@ -334,7 +334,7 @@ void AwtList::AdjustHorizontalScrollbar()
     // The border width is added to the horizontal extent to ensure that we
     // can view all of the text when we move the horz. scrollbar to the end.
     int  cxBorders = GetSystemMetrics( SM_CXBORDER ) * 2;
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     VERIFY(::GetClientRect(GetListHandle(), &rect));
     LRESULT iHorzExt = SendListMessage(LB_GETHORIZONTALEXTENT, 0, 0L ) - cxBorders;
     if ( (m_nMaxWidth > rect.left)  // if strings wider than listbox

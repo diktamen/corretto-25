@@ -380,8 +380,8 @@ void AwtDialog::DoUpdateIcon()
     //Workaround windows bug:
     //Decorations are not updated correctly for owned dialogs
     //when changing dlg with icon <--> dlg without icon
-    RECT winRect;
-    RECT clientRect;
+    RECT winRect = {0, 0, 0, 0};
+    RECT clientRect = {0, 0, 0, 0};
     ::GetWindowRect(GetHWnd(), &winRect);
     ::GetClientRect(GetHWnd(), &clientRect);
     ::MapWindowPoints(HWND_DESKTOP, GetHWnd(), (LPPOINT)&winRect, 2);

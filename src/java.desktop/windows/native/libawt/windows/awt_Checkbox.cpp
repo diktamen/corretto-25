@@ -153,7 +153,7 @@ AwtCheckbox::WmMouseUp(UINT flags, int x, int y, int button)
     }
 
     POINT p = {x, y};
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     ::GetClientRect(GetHWnd(), &rect);
 
     if (::PtInRect(&rect, p) && button == LEFT_BUTTON && m_fLButtonDowned) {
@@ -475,7 +475,7 @@ void AwtCheckbox::_SetState(void *param)
         jobject group = env->GetObjectField(target, AwtCheckbox::groupID);
         HWND hWnd = c->GetHWnd();
         if (group != NULL) {
-            RECT rect;
+            RECT rect = {0, 0, 0, 0};
             VERIFY(::GetWindowRect(hWnd, &rect));
             VERIFY(::ScreenToClient(hWnd, (LPPOINT)&rect));
             VERIFY(::ScreenToClient(hWnd, ((LPPOINT)&rect) + 1));

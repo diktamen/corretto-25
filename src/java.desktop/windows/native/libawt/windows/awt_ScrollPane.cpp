@@ -147,8 +147,8 @@ done:
 
 void AwtScrollPane::SetInsets(JNIEnv *env)
 {
-    RECT outside;
-    RECT inside;
+    RECT outside = {0, 0, 0, 0};
+    RECT inside = {0, 0, 0, 0};
     ::GetWindowRect(GetHWnd(), &outside);
     ::GetClientRect(GetHWnd(), &inside);
     ::MapWindowPoints(GetHWnd(), 0, (LPPOINT)&inside, 2);
@@ -567,7 +567,7 @@ void AwtScrollPane::VerifyState()
         AwtComponent* awtChild = (AwtComponent *)pData;
 
         /* Verify child window is positioned correctly. */
-        RECT rect, childRect;
+        RECT rect = {0, 0, 0, 0}, childRect = {0, 0, 0, 0};
         ::GetClientRect(GetHWnd(), &rect);
         ::MapWindowPoints(GetHWnd(), 0, (LPPOINT)&rect, 2);
         ::GetWindowRect(awtChild->GetHWnd(), &childRect);

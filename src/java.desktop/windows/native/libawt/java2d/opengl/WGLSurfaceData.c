@@ -102,7 +102,7 @@ Java_sun_java2d_opengl_WGLSurfaceData_initOps(JNIEnv *env, jobject wglsd,
     oglsdo->activeBuffer = GL_FRONT;
     oglsdo->needsInit = JNI_TRUE;
     if (peer != NULL) {
-        RECT insets;
+        RECT insets = {0, 0, 0, 0};
         AwtComponent_GetInsets(env, peer, &insets);
         oglsdo->xOffset = -insets.left;
         oglsdo->yOffset = -insets.bottom;
@@ -298,7 +298,7 @@ OGLSD_InitOGLWindow(JNIEnv *env, OGLSDOps *oglsdo)
     WGLSDOps *wglsdo;
     WGLGraphicsConfigInfo *wglInfo;
     HWND window;
-    RECT wbounds;
+    RECT wbounds = {0, 0, 0, 0};
     HDC hdc;
 
     J2dTraceLn(J2D_TRACE_INFO, "OGLSD_InitOGLWindow");

@@ -41,7 +41,7 @@ JNIEXPORT jboolean JNICALL
 Java_sun_awt_windows_WMouseInfoPeer_isWindowUnderMouse(JNIEnv *env, jclass cls,
                                                         jobject window)
 {
-    POINT pt;
+    POINT pt = {0, 0};
 
     if (env->EnsureLocalCapacity(1) < 0) {
         return JNI_FALSE;
@@ -83,7 +83,7 @@ Java_sun_awt_windows_WMouseInfoPeer_fillPointWithCoords(JNIEnv *env, jclass cls,
 {
     static jclass pointClass = NULL;
     static jfieldID xID, yID;
-    POINT pt;
+    POINT pt = {0, 0};
 
     VERIFY(::GetCursorPos(&pt));
     if (pointClass == NULL) {

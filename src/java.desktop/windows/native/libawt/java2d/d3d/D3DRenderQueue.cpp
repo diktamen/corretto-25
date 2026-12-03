@@ -98,7 +98,7 @@ D3DRQ_SwapBuffers(D3DPipelineManager *pMgr, D3DSDOps *d3dsdo,
     // back-buffers of the size of the client area instead of the whole window
     // (use GetClientRect() instead of GetWindowRect()).
     if (DWMIsCompositionEnabled()) {
-        RECT r;
+        RECT r = {0, 0, 0, 0};
         D3DPRESENT_PARAMETERS params;
 
         pSwapChain->GetPresentParameters(&params);

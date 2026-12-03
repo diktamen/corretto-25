@@ -219,6 +219,8 @@ LRESULT CALLBACK WinProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam) {
 
             // display a popup menu over the tree node
             POINT p;
+            p.x = 0;
+            p.y = 0;
             GetCursorPos(&p);
             TrackPopupMenu(popupMenu, 0, p.x, p.y, 0, hwnd, NULL);
 
@@ -252,6 +254,7 @@ LRESULT CALLBACK AccessInfoWindowProc(HWND hWnd, UINT message,
     switch (message) {
     case WM_CREATE:
         RECT rcClient;    // dimensions of client area
+        SetRectEmpty(&rcClient);
         HWND hwndEdit;    // handle of tree-view control
 
         // Get the dimensions of the parent window's client area,
@@ -482,7 +485,7 @@ BOOL CALLBACK EnumChildProc(HWND hwnd, LPARAM lParam)
 //     otherwise.
 // hwndParent - handle of the control's parent window
 HWND CreateATreeView(HWND hwndParent) {
-    RECT rcClient;  // dimensions of client area
+    RECT rcClient = {0, 0, 0, 0};  // dimensions of client area
 
     // Get the dimensions of the parent window's client area, and create
     // the tree-view control.

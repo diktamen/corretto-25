@@ -175,7 +175,7 @@ MsgRouting AwtCanvas::WmEraseBkgnd(HDC hDC, BOOL& didErase)
     if (m_eraseBackground ||
         (m_eraseBackgroundOnResize && AwtWindow::IsResizing()))
     {
-       RECT     rc;
+       RECT     rc = {0, 0, 0, 0};
        ::GetClipBox(hDC, &rc);
        ::FillRect(hDC, &rc, this->GetBackgroundBrush());
     }

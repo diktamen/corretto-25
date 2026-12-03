@@ -291,7 +291,7 @@ D3DBlitSurfaceToSurface(D3DContext *d3dc, D3DSDOps *srcOps, D3DSDOps *dstOps,
                                     dstOps->width, dstOps->height);
     if (d3dc->GetClipType() == CLIP_RECT) {
         J2dTraceLn(J2D_TRACE_VERBOSE, "  rect clip, clip dest manually");
-        RECT clipRect;
+        RECT clipRect = {0, 0, 0, 0};
         pd3dDevice->GetScissorRect(&clipRect);
         SurfaceData_IntersectBoundsXYXY(&dstBounds,
                                         clipRect.left, clipRect.top,
@@ -983,7 +983,7 @@ D3DBlitLoops_CopyArea(JNIEnv *env,
                                     0, 0, dstOps->width, dstOps->height);
     if (clipType == CLIP_RECT) {
         J2dTraceLn(J2D_TRACE_VERBOSE, "  rect clip, clip dest manually");
-        RECT clipRect;
+        RECT clipRect = {0, 0, 0, 0};
         pd3dDevice->GetScissorRect(&clipRect);
         SurfaceData_IntersectBoundsXYXY(&dstBounds,
                                         clipRect.left, clipRect.top,

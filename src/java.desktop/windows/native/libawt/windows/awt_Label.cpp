@@ -193,7 +193,7 @@ void AwtLabel::Enable(BOOL bEnable)
 
 MsgRouting AwtLabel::WmEraseBkgnd(HDC hDC, BOOL& didErase)
 {
-    RECT r;
+    RECT r = {0, 0, 0, 0};
 
     ::GetClipBox(hDC, &r);
     ::FillRect(hDC, &r, this->GetBackgroundBrush());
@@ -224,7 +224,7 @@ MsgRouting AwtLabel::WmPaint(HDC)
 
 MsgRouting AwtLabel::WmPrintClient(HDC hDC, LPARAM)
 {
-    RECT r;
+    RECT r = {0, 0, 0, 0};
 
     // obtain valid DC from GDI stack
     ::RestoreDC(hDC, -1);

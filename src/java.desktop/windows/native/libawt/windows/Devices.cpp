@@ -126,9 +126,13 @@ static BOOL WINAPI clb_fCollectMonitors(HMONITOR hMon, HDC hDC, LPRECT rRect, LP
 {
     MonitorData* pMonitorData = (MonitorData *)lpMonitorData;
 
-    if (!IsValidMonitor(hMon)) {
-        return TRUE;
-    }
+    // Diktamen: collect every enumerated monitor, as JDK 21 does. Skipping
+    // monitors that fail IsValidMonitor() (CreateDC fails) leaves none in a
+    // session without desktop access (a service, an SSH session): AWT then
+    // defaults to headless via CountMonitors()/hasDisplays0(), and even with
+    // -Djava.awt.headless=false new Frame() throws AWTError("no screen
+    // devices"). IsValidMonitor() is left unused to keep the difference from
+    // upstream small.
 
     if (pMonitorData->monitorCounter == pMonitorData->monitorLimit) {
         TRY;

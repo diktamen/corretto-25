@@ -183,7 +183,7 @@ HRESULT AwtDropTarget::DragEnter(IDataObject __RPC_FAR *pDataObj, DWORD grfKeySt
 
     {
         POINT cp;
-        RECT  wr;
+        RECT  wr = {0, 0, 0, 0};
 
         ::GetWindowRect(m_window, &wr);
 
@@ -239,7 +239,7 @@ HRESULT AwtDropTarget::DragOver(DWORD grfKeyState, POINTL pt, DWORD __RPC_FAR *p
     JNIEnv* env = (JNIEnv *)JNU_GetEnv(jvm, JNI_VERSION_1_2);
     HRESULT ret = S_OK;
     POINT   cp;
-    RECT    wr;
+    RECT    wr = {0, 0, 0, 0};
     jint    actions;
 
     if ( (!IsLocalDnD() && !IsCurrentDnDDataObject(m_dataObject)) ||
@@ -337,7 +337,7 @@ HRESULT AwtDropTarget::Drop(IDataObject __RPC_FAR *pDataObj, DWORD grfKeyState, 
     JNIEnv* env = (JNIEnv *)JNU_GetEnv(jvm, JNI_VERSION_1_2);
     HRESULT ret = S_OK;
     POINT   cp;
-    RECT    wr;
+    RECT    wr = {0, 0, 0, 0};
 
     if ( (!IsLocalDnD() && !IsCurrentDnDDataObject(pDataObj)) ||
         (IsLocalDnD()  && !IsLocalDataObject(pDataObj)))
