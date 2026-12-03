@@ -362,7 +362,7 @@ AwtTextComponent::HandleEvent(MSG *msg, BOOL synthetic)
     if (msg->message == WM_RBUTTONUP ||
                (msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10 &&
                 HIBYTE(::GetKeyState(VK_SHIFT)))) {
-        POINT p;
+        POINT p = {0, 0};
         if (msg->message == WM_RBUTTONUP) {
             VERIFY(::GetCursorPos(&p));
         } else {

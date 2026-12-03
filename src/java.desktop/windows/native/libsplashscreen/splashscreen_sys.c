@@ -285,7 +285,7 @@ SplashRedrawWindow(Splash * splash)
         UpdateWindow(splash->hWnd);
     }
     if (!IsWindowVisible(splash->hWnd)) {
-        POINT cursorPos;
+        POINT cursorPos = {0, 0};
         ShowWindow(splash->hWnd, SW_SHOW);
         // Windows won't update the cursor after the window is shown,
         // if the cursor is already above the window. need to do this manually.

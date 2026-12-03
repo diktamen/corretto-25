@@ -1094,7 +1094,7 @@ LRESULT CALLBACK AwtToolkit::WndProc(HWND hWnd, UINT message,
            }
           // Create an artificial MouseExit message if the mouse left to
           // a non-java window (bad mouse!)
-          POINT pt;
+          POINT pt = {0, 0};
           AwtToolkit& tk = AwtToolkit::GetInstance();
           if (::GetCursorPos(&pt)) {
               HWND hWndOver = ::WindowFromPoint(pt);

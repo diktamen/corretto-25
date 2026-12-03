@@ -225,7 +225,7 @@ void echoMouseObject() {
     long vmID;
     AccessibleContext acParent;
     AccessibleContext ac;
-    POINT p;
+    POINT p = {0, 0};
     HWND hwnd;
     RECT windowRect;
 
@@ -248,7 +248,7 @@ void echoMouseObject() {
 void echoMouseHWNDObject() {
     long vmID;
     AccessibleContext ac;
-    POINT p;
+    POINT p = {0, 0};
     HWND hwnd;
 
     GetCursorPos(&p);

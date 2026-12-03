@@ -219,6 +219,8 @@ LRESULT CALLBACK WinProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam) {
 
             // display a popup menu over the tree node
             POINT p;
+            p.x = 0;
+            p.y = 0;
             GetCursorPos(&p);
             TrackPopupMenu(popupMenu, 0, p.x, p.y, 0, hwnd, NULL);
 

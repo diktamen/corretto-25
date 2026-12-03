@@ -469,7 +469,7 @@ Java_sun_awt_windows_WGlobalCursorManager_getCursorPos(JNIEnv *env,
 {
     TRY;
 
-    POINT p;
+    POINT p = {0, 0};
     ::GetCursorPos(&p);
     HMONITOR monitor = MonitorFromPoint(p, MONITOR_DEFAULTTOPRIMARY);
     int screen = AwtWin32GraphicsDevice::GetScreenFromHMONITOR(monitor);
