@@ -2117,7 +2117,7 @@ JNIEXPORT jint JNICALL Java_sun_awt_windows_WPrinterJob_getPenX
 
     TRY;
 
-    POINT where;
+    POINT where = {0, 0};
     ::GetCurrentPositionEx((HDC)printDC, &where);
 
     return (jint) where.x;
@@ -2135,7 +2135,7 @@ JNIEXPORT jint JNICALL Java_sun_awt_windows_WPrinterJob_getPenY
 
     TRY;
 
-    POINT where;
+    POINT where = {0, 0};
     ::GetCurrentPositionEx((HDC)printDC, &where);
 
     return (jint) where.y;
