@@ -1123,7 +1123,7 @@ AwtTextComponent::WmContextMenu(HWND hCtrl, UINT xPos, UINT yPos) {
      * client rect.
      */
     if (p.x == -1 && p.y == -1) {
-        RECT r;
+        RECT r = {0, 0, 0, 0};
         VERIFY(::GetClientRect(GetHWnd(), &r));
         p.x = (r.left + r.right) / 2;
         p.y = (r.top + r.bottom) / 2;

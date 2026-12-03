@@ -109,7 +109,7 @@ AwtChoice* AwtChoice::Create(jobject peer, jobject parent) {
 
     jobject target = NULL;
     AwtChoice* c = NULL;
-    RECT rc;
+    RECT rc = {0, 0, 0, 0};
 
     try {
         if (env->EnsureLocalCapacity(1) < 0) {
@@ -238,7 +238,7 @@ int AwtChoice::GetTotalHeight()
 // Recalculate and set the drop-down height for the Choice.
 void AwtChoice::ResetDropDownHeight()
 {
-    RECT    rcWindow;
+    RECT    rcWindow = {0, 0, 0, 0};
 
     ::GetWindowRect(GetHWnd(), &rcWindow);
     // resize the drop down to accommodate added/removed items
@@ -287,7 +287,7 @@ void AwtChoice::Reshape(int x, int y, int w, int h)
     JNIEnv *env = (JNIEnv *)JNU_GetEnv(jvm, JNI_VERSION_1_2);
     jobject target = GetTarget(env);
     jobject parent = env->GetObjectField(target, AwtComponent::parentID);
-    RECT rc;
+    RECT rc = {0, 0, 0, 0};
 
     int fieldHeight = GetFieldHeight();
     if ((parent != NULL && env->GetObjectField(parent, AwtContainer::layoutMgrID) != NULL) &&
@@ -304,7 +304,7 @@ void AwtChoice::Reshape(int x, int y, int w, int h)
     if (awtParent != NULL) {
         ::GetWindowRect(GetHWnd(), &rc);
         int oldW = ScaleDownX(rc.right - rc.left);
-        RECT parentRc;
+        RECT parentRc = {0, 0, 0, 0};
         ::GetWindowRect(awtParent->GetHWnd(), &parentRc);
         int oldX = ScaleDownX(rc.left - parentRc.left);
         int oldY = ScaleDownY(rc.top - parentRc.top);
@@ -403,7 +403,7 @@ LRESULT CALLBACK AwtChoice::ListWindowProc(HWND hwnd, UINT message,
             break;
         }
         case WM_MOUSEMOVE: {
-            RECT rect;
+            RECT rect = {0, 0, 0, 0};
             ::GetClientRect(hwnd, &rect);
 
             POINT pt = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};

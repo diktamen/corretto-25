@@ -736,7 +736,7 @@ HRESULT AwtDragSource::GiveFeedback(DWORD dwEffect) {
     }
 
     if (m_droptarget != NULL) {
-        RECT  rect;
+        RECT  rect = {0, 0, 0, 0};
         POINT client = curs;
         VERIFY(::ScreenToClient(m_droptarget, &client));
         VERIFY(::GetClientRect(m_droptarget, &rect));

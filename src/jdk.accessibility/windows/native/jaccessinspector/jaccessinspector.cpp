@@ -227,7 +227,7 @@ void echoMouseObject() {
     AccessibleContext ac;
     POINT p = {0, 0};
     HWND hwnd;
-    RECT windowRect;
+    RECT windowRect = {0, 0, 0, 0};
 
     GetCursorPos(&p);
     hwnd = WindowFromPoint(p);
@@ -827,8 +827,8 @@ INT_PTR CALLBACK jaccessinspectorDialogProc( HWND hWnd, UINT message,
     int command;
     short width, height;
     HWND dlgItem;
-    RECT dlgItemRect;
-    RECT dialogBoxRect;
+    RECT dlgItemRect = {0, 0, 0, 0};
+    RECT dialogBoxRect = {0, 0, 0, 0};
     LONG lT;
     HMENU menu;
     DWORD lastError = 0;

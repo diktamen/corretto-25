@@ -172,7 +172,7 @@ AwtButton::WmMouseUp(UINT flags, int x, int y, int button)
         leftButtonDown = FALSE;
 
         POINT p = {x, y};
-        RECT rect;
+        RECT rect = {0, 0, 0, 0};
         ::GetClientRect(GetHWnd(), &rect);
 
         if (::PtInRect(&rect, p)) {

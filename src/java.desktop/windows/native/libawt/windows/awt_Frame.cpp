@@ -217,7 +217,7 @@ AwtFrame* AwtFrame::Create(jobject self, jobject parent)
                     env->SetBooleanField(target, isEmbeddedInIEID, JNI_TRUE);
                 }
 
-                RECT rect;
+                RECT rect = {0, 0, 0, 0};
                 ::GetClientRect(hwndParent, &rect);
                 //Fix for 6328675: SWT_AWT.new_Frame doesn't occupy client area under JDK6
                 frame->m_isUndecorated = true;
@@ -514,7 +514,7 @@ MsgRouting AwtFrame::WmMouseMove(UINT flags, int x, int y) {
         DWORD curPos = ::GetMessagePos();
         x = GET_X_LPARAM(curPos);
         y = GET_Y_LPARAM(curPos);
-        RECT r;
+        RECT r = {0, 0, 0, 0};
         ::GetWindowRect(GetHWnd(), &r);
         POINT mouseLoc = {x, y};
         mouseLoc.x -= savedMousePos.x;
@@ -831,7 +831,7 @@ void AwtFrame::AdjustCandidateWindowPos()
         return;
     }
 
-    RECT inputWinRec, focusWinRec;
+    RECT inputWinRec = {0, 0, 0, 0}, focusWinRec = {0, 0, 0, 0};
     AwtComponent *comp = AwtComponent::GetComponent(AwtComponent::sm_focusOwner);
     if (comp == NULL) {
         return;
@@ -1305,7 +1305,7 @@ jobject AwtFrame::_GetBoundsPrivate(void *param)
     f = (AwtFrame *)pData;
     if (::IsWindow(f->GetHWnd()))
     {
-        RECT rect;
+        RECT rect = {0, 0, 0, 0};
         ::GetWindowRect(f->GetHWnd(), &rect);
         HWND parent = ::GetParent(f->GetHWnd());
         if (::IsWindow(parent))

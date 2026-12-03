@@ -232,7 +232,7 @@ AwtTextArea::HandleEvent(MSG *msg, BOOL synthetic)
          * outside of the client area.
          */
         POINT p;
-        RECT r;
+        RECT r = {0, 0, 0, 0};
         BOOL bScrollDown = FALSE;
 
         p.x = msg->pt.x;
@@ -278,7 +278,7 @@ AwtTextArea::HandleEvent(MSG *msg, BOOL synthetic)
             HWND hWnd = GetHWnd();
             LONG styles = ::GetWindowLong(hWnd, GWL_STYLE);
 
-            RECT rect;
+            RECT rect = {0, 0, 0, 0};
             // rect.left and rect.top are zero.
             // rect.right and rect.bottom contain the width and height
             VERIFY(::GetClientRect(hWnd, &rect));

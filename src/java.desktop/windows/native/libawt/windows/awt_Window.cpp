@@ -639,7 +639,7 @@ void AwtWindow::Reshape(int x, int y, int w, int h) {
     // The window manager may tweak the size for different reasons, so try
     // to make sure our window has the correct size in the user's space.
     // NOOP if the size was changed already or changing is in progress.
-    RECT rc;
+    RECT rc = {0, 0, 0, 0};
     ::GetWindowRect(GetHWnd(), &rc);
     ReshapeNoScale(rc.left, rc.top, ScaleUpX(w), ScaleUpY(h));
     // the window manager may ignore our "SetWindowPos" request, in this,
@@ -768,7 +768,7 @@ void AwtWindow::Show()
             } else {
                 // WM_PAINT is not automatically sent when invoking AnimateWindow,
                 // so force an expose event
-                RECT rect;
+                RECT rect = {0, 0, 0, 0};
                 ::GetWindowRect(hWnd,&rect);
                 ::ScreenToClient(hWnd, (LPPOINT)&rect);
                 ::InvalidateRect(hWnd, &rect, TRUE);
@@ -814,8 +814,8 @@ BOOL AwtWindow::UpdateInsets(jobject insets)
      * Code to calculate insets. Stores results in frame's data
      * members, and in the peer's Inset object.
      */
-    RECT outside;
-    RECT inside;
+    RECT outside = {0, 0, 0, 0};
+    RECT inside = {0, 0, 0, 0};
 
     // extra padded border for captioned windows
     int extraPaddedBorderInsets = ::GetSystemMetrics(SM_CXPADDEDBORDER);
@@ -1243,7 +1243,7 @@ MsgRouting AwtWindow::WmMove(int x, int y)
     }
     jobject target = GetTarget(env);
 
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     ::GetWindowRect(GetHWnd(), &rect);
 
     (env)->SetIntField(target, AwtComponent::xID, ScaleDownAbsX(rect.left));
@@ -1444,9 +1444,9 @@ LRESULT AwtWindow::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
                      * normal window position, e.g. (179, 189)-(483, 445) and
                      * they are different. If so, send ComponentResized event.
                      */
-                    WINDOWPLACEMENT wp;
+                    WINDOWPLACEMENT wp = {sizeof(WINDOWPLACEMENT)};
                     ::GetWindowPlacement(GetHWnd(), &wp);
-                    RECT rc;
+                    RECT rc = {0, 0, 0, 0};
                     ::GetWindowRect(GetHWnd(), &rc);
                     if (!::EqualRect(&rc, &wp.rcNormalPosition)) {
                         WindowResized();
@@ -1617,7 +1617,7 @@ void AwtWindow::CheckWindowDPIChange() {
         if (device) {
             if (prevScaleRec.scaleX != device->GetScaleX()
                     || prevScaleRec.scaleY != device->GetScaleY()) {
-                RECT rect;
+                RECT rect = {0, 0, 0, 0};
                 ::GetWindowRect(GetHWnd(), &rect);
                 int x = rect.left;
                 int y = rect.top;
@@ -2356,7 +2356,7 @@ void AwtWindow::UpdateWindowImpl(int width, int height, HBITMAP hBitmap)
     POINT ptSrc;
     ptSrc.x = ptSrc.y = 0;
 
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     POINT ptDst;
     SIZE size;
 
@@ -2416,8 +2416,8 @@ void AwtWindow::UpdateWindow(JNIEnv* env, jintArray data, int width, int height,
  */
 BOOL AwtWindow::HasValidRect()
 {
-    RECT inside;
-    RECT outside;
+    RECT inside = {0, 0, 0, 0};
+    RECT outside = {0, 0, 0, 0};
 
     if (::IsIconic(GetHWnd())) {
         return FALSE;
@@ -2757,7 +2757,7 @@ void AwtWindow::_GetNativeWindowSize(void* param) {
     JNI_CHECK_PEER_RETURN(self);
     window = (AwtWindow *)pData;
 
-    RECT rc;
+    RECT rc = {0, 0, 0, 0};
     ::GetWindowRect(window->GetHWnd(), &rc);
     ss->w = rc.right - rc.left;
     ss->h = rc.bottom - rc.top;

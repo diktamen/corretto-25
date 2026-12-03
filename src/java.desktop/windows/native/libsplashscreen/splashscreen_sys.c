@@ -226,7 +226,7 @@ SplashRedrawWindow(Splash * splash)
         BITMAPINFOHEADER bmi;
         void *bitmapBits;
         HBITMAP hBitmap, hOldBitmap;
-        RECT rect;
+        RECT rect = {0, 0, 0, 0};
         POINT ptDst;
         SIZE size;
 

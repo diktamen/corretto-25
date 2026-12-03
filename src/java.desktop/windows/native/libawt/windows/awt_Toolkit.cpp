@@ -1784,7 +1784,7 @@ BOOL AwtToolkit::PreProcessMouseMsg(AwtComponent* p, MSG& msg)
 
     // If the point under the mouse isn't in the client area,
     // ignore it to maintain compatibility with Solaris (#4095172)
-    RECT windowRect;
+    RECT windowRect = {0, 0, 0, 0};
     ::GetClientRect(hWndFromPoint, &windowRect);
     POINT topLeft;
     topLeft.x = 0;

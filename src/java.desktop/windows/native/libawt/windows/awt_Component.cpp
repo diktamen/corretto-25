@@ -971,7 +971,7 @@ void AwtComponent::Reshape(int x, int y, int w, int h) {
 void AwtComponent::ReshapeNoScale(int x, int y, int w, int h)
 {
 #if defined(DEBUG)
-    RECT        rc;
+    RECT        rc = {0, 0, 0, 0};
     ::GetWindowRect(GetHWnd(), &rc);
     ::MapWindowPoints(HWND_DESKTOP, ::GetParent(GetHWnd()), (LPPOINT)&rc, 2);
     DTRACE_PRINTLN4("AwtComponent::Reshape from %d, %d, %d, %d", rc.left, rc.top, rc.right-rc.left, rc.bottom-rc.top);
@@ -985,7 +985,7 @@ void AwtComponent::ReshapeNoScale(int x, int y, int w, int h)
     DTRACE_PRINTLN4("AwtComponent::Reshape to %d, %d, %d, %d", x, y, w, h);
     UINT flags = SWP_NOACTIVATE | SWP_NOZORDER;
 
-    RECT        r;
+    RECT        r = {0, 0, 0, 0};
 
     ::GetWindowRect(GetHWnd(), &r);
     // if the component size is changing , don't copy window bits
@@ -1476,14 +1476,14 @@ LRESULT AwtComponent::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
           break;
       }
       case WM_MOVE: {
-          RECT r;
+          RECT r = {0, 0, 0, 0};
           ::GetWindowRect(GetHWnd(), &r);
           mr = WmMove(r.left, r.top);
           break;
       }
       case WM_SIZE:
       {
-          RECT r;
+          RECT r = {0, 0, 0, 0};
           // fix 4128317 : use GetWindowRect for full 32-bit int precision and
           // to avoid negative client area dimensions overflowing 16-bit params - robi
           ::GetWindowRect(GetHWnd(), &r);
@@ -3945,7 +3945,7 @@ MsgRouting AwtComponent::WmImeNotify(WPARAM subMsg, LPARAM bitsCandType)
 MsgRouting AwtComponent::WmImeStartComposition()
 {
     if (m_useNativeCompWindow) {
-        RECT rc;
+        RECT rc = {0, 0, 0, 0};
         ::GetClientRect(GetHWnd(), &rc);
         SetCompositionWindow(rc);
         return mrDoDefault;
@@ -4529,7 +4529,7 @@ MsgRouting AwtComponent::WmPrint(HDC hDC, LPARAM flags)
         // Special case for components with a sunken border. Windows does not
         // print the border correctly on PCL printers, so we have to do it ourselves.
         if (GetStyleEx() & WS_EX_CLIENTEDGE) {
-            RECT r;
+            RECT r = {0, 0, 0, 0};
             VERIFY(::GetWindowRect(GetHWnd(), &r));
             VERIFY(::OffsetRect(&r, -r.left, -r.top));
             VERIFY(::DrawEdge(hDC, &r, EDGE_SUNKEN, BF_RECT));
@@ -5602,7 +5602,7 @@ jobject AwtComponent::_GetLocationOnScreen(void *param)
     p = (AwtComponent *)pData;
     if (::IsWindow(p->GetHWnd()))
     {
-        RECT rect;
+        RECT rect = {0, 0, 0, 0};
         VERIFY(::GetWindowRect(p->GetHWnd(),&rect));
         result = JNU_NewObjectByName(env, "java/awt/Point", "(II)V",
                                      p->ScaleDownAbsX(rect.left),
@@ -7249,7 +7249,7 @@ void AwtComponent::VerifyState()
     height = ScaleUpY(height);
 
     // Test whether component's bounds match the native window's
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     VERIFY(::GetWindowRect(GetHWnd(), &rect));
 #if 0
     DASSERT( (x == rect.left) &&

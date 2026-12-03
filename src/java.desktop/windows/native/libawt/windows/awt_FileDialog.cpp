@@ -654,7 +654,7 @@ jobject AwtFileDialog::_GetLocationOnScreen(void *param)
 
     if (::IsWindow(hwnd))
     {
-        RECT rect;
+        RECT rect = {0, 0, 0, 0};
         VERIFY(::GetWindowRect(hwnd, &rect));
         result = JNU_NewObjectByName(env, "java/awt/Point", "(II)V",
                                      ScaleDownAbsX(rect.left, hwnd),
