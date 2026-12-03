@@ -273,7 +273,7 @@ void AwtDesktopProperties::GetNonClientParameters() {
     //
     // general window properties
     //
-    NONCLIENTMETRICS    ncmetrics;
+    NONCLIENTMETRICS    ncmetrics = {};
 
     // Fix for 6944516: specify correct size for ncmetrics on WIN2K/XP
     // Microsoft recommend to subtract the size of  'iPaddedBorderWidth' field
@@ -719,14 +719,14 @@ void AwtDesktopProperties::GetCaretParameters() {
 }
 
 BOOL AwtDesktopProperties::GetBooleanParameter(UINT spi) {
-    BOOL        flag;
+    BOOL        flag = FALSE;
     SystemParametersInfo(spi, 0, &flag, 0);
     DASSERT(flag == TRUE || flag == FALSE); // should be simple boolean value
     return flag;
 }
 
 UINT AwtDesktopProperties::GetIntegerParameter(UINT spi) {
-    UINT retValue;
+    UINT retValue = 0;
     SystemParametersInfo(spi, 0, &retValue, 0);
     return retValue;
 }

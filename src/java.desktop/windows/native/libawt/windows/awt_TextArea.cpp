@@ -284,7 +284,7 @@ AwtTextArea::HandleEvent(MSG *msg, BOOL synthetic)
             VERIFY(::GetClientRect(hWnd, &rect));
 
             // calculate a number of visible lines
-            TEXTMETRIC tm;
+            TEXTMETRIC tm = {};
             HDC hDC = ::GetDC(hWnd);
             DASSERT(hDC != NULL);
             VERIFY(::GetTextMetrics(hDC, &tm));

@@ -478,7 +478,7 @@ static HFONT CreateHFont_sub(LPCWSTR name, int style, int height,
     if (awScale != 1.0f) {
         HDC hDC = ::GetDC(0);
         HFONT oldFont = (HFONT)::SelectObject(hDC, hFont);
-        TEXTMETRIC tm;
+        TEXTMETRIC tm = {};
         DWORD avgWidth;
         GetTextMetrics(hDC, &tm);
         oldFont = (HFONT)::SelectObject(hDC, oldFont);
@@ -533,7 +533,7 @@ void AwtFont::SetupAscent(AwtFont* font)
     DASSERT(hDC != NULL);
     HGDIOBJ oldFont = ::SelectObject(hDC, font->GetHFont());
 
-    TEXTMETRIC metrics;
+    TEXTMETRIC metrics = {};
     VERIFY(::GetTextMetrics(hDC, &metrics));
     font->SetAscent(metrics.tmAscent);
 
@@ -562,7 +562,7 @@ void AwtFont::LoadMetrics(JNIEnv *env, jobject fontMetrics)
     DASSERT(hDC != NULL);
 
     HGDIOBJ oldFont = ::SelectObject(hDC, awtFont->GetHFont());
-    TEXTMETRIC metrics;
+    TEXTMETRIC metrics = {};
     VERIFY(::GetTextMetrics(hDC, &metrics));
 
     awtFont->m_ascent = metrics.tmAscent;
@@ -626,7 +626,7 @@ SIZE AwtFont::TextSize(AwtFont* font, int columns, int rows)
                                            ? ::GetStockObject(SYSTEM_FONT)
                                            : font->GetHFont());
 
-    SIZE size;
+    SIZE size = {0, 0};
     VERIFY(::GetTextExtentPoint(hDC,
         TEXT("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"), 52, &size));
 
@@ -681,7 +681,7 @@ SIZE  AwtFont::DrawStringSize_sub(jstring str, HDC hDC,
                                   jobject font, long x, long y, BOOL draw,
                                   UINT codePage)
 {
-    SIZE size, temp;
+    SIZE size, temp = {0, 0};
     size.cx = size.cy = 0;
 
     if (str == NULL) {

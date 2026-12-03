@@ -474,7 +474,7 @@ MsgRouting AwtFrame::WmShowWindow(BOOL show, UINT status)
     if (!IsEmbeddedFrame() && show == TRUE && status == 0) {
         HWND fgHWnd = ::GetForegroundWindow();
         if (fgHWnd != NULL) {
-            DWORD fgProcessID;
+            DWORD fgProcessID = 0;
             ::GetWindowThreadProcessId(fgHWnd, &fgProcessID);
 
             if (fgProcessID != ::GetCurrentProcessId()) {

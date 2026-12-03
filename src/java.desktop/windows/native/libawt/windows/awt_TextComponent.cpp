@@ -410,7 +410,7 @@ void AwtTextComponent::SetCompositionWindow(RECT& rc)
     ::MapWindowPoints(GetHWnd(), GetProxyFocusOwner(), (LPPOINT)&cf.ptCurrentPos, 1);
     ImmSetCompositionWindow(hIMC, &cf);
 
-    LOGFONT lf;
+    LOGFONT lf = {};
     GetObject(m_hFont, sizeof(LOGFONT), &lf);
     ImmSetCompositionFont(hIMC, &lf);
     ImmReleaseContext(hwnd, hIMC);

@@ -2397,7 +2397,7 @@ static jboolean jFontToWFontW(JNIEnv *env, HDC printDC, jstring fontName,
      * This is not valid for shearing transforms.
      */
     if (awScale != 1.0) {
-        TEXTMETRIC tm;
+        TEXTMETRIC tm = {};
         DWORD avgWidth;
         GetTextMetrics(printDC, &tm);
         avgWidth = tm.tmAveCharWidth;

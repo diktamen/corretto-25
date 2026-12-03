@@ -187,7 +187,7 @@ void AwtList::SetFont(AwtFont* font)
 
     HDC hDC = ::GetDC(GetHWnd());
 
-    TEXTMETRIC tm;
+    TEXTMETRIC tm = {};
     VERIFY(::SelectObject(hDC, hFont) != NULL);
     VERIFY(::GetTextMetrics(hDC, &tm));
 

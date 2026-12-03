@@ -352,7 +352,7 @@ void AwtChoice::SetFont(AwtFont* font)
     //Get the text metrics and change the height of each item.
     HDC hDC = ::GetDC(GetHWnd());
     DASSERT(hDC != NULL);
-    TEXTMETRIC tm;
+    TEXTMETRIC tm = {};
 
     HANDLE hFont = font->GetHFont();
     VERIFY(::SelectObject(hDC, hFont) != NULL);
