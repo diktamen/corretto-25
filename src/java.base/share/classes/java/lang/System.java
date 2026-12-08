@@ -1687,6 +1687,55 @@ public final class System {
     }
 
     /**
+     * Loads a native library from an image in memory rather than from a file.
+     * The image is the content of the native library file as it would be read
+     * from disk, found at the native memory address {@code pointer}. It only
+     * needs to remain readable for the duration of this call: the library is
+     * mapped from a copy, so the caller may release it afterwards.
+     * <p>
+     * This is an in-house addition, not part of the Java platform. It exists
+     * so that a library providing its own means of loading libraries from
+     * memory (JNA's jnidispatch) does not have to be loaded from a file first.
+     * It is implemented with MemoryModulePP on Windows; elsewhere, or if the
+     * image is not a loadable native library, an {@link UnsatisfiedLinkError}
+     * is thrown.
+     * <p>
+     * The {@code name} identifies the library in the role the canonical path
+     * plays for {@link #load(String)}: the library is registered under it, so
+     * it may be loaded by one class loader only, and {@code JNI_OnLoad} is
+     * invoked with the caller's class loader as its context. A caller that
+     * loads more than one copy of the same library, as {@code load} does from
+     * distinct files, must give each copy its own name.
+     * <p>
+     * Note that the Windows loader's name-based lookups do not see libraries
+     * loaded this way ({@code GetModuleHandle} by name); lookups by handle,
+     * which is what the VM uses to bind native methods, do.
+     *
+     * @param      pointer   the address of the library image in native memory
+     * @param      name      the name to register the library under
+     * @throws     UnsatisfiedLinkError if the image cannot be mapped to a
+     *             native library, or a library of that name has already been
+     *             loaded by another class loader
+     * @throws     NullPointerException if {@code name} is {@code null}
+     * @throws     IllegalArgumentException if {@code pointer} is zero
+     * @throws     IllegalCallerException if the caller is in a module that
+     *             does not have native access enabled.
+     *
+     * @see        java.lang.System#loadLibrary(java.lang.String)
+     */
+    @CallerSensitive
+    @Restricted
+    public static void loadLibraryPointer(long pointer, String name) {
+        Objects.requireNonNull(name, "name");
+        if (pointer == 0) {
+            throw new IllegalArgumentException("pointer is 0");
+        }
+        Class<?> caller = Reflection.getCallerClass();
+        Reflection.ensureNativeAccess(caller, System.class, "loadLibraryPointer", false);
+        ClassLoader.loadLibraryPointer(caller, pointer, name);
+    }
+
+    /**
      * Maps a library name into a platform-specific string representing
      * a native library.
      *

@@ -52,9 +52,37 @@ ifeq ($(call isTargetOs, macosx), true)
   BUILD_LIBJAVA_java_props_macosx.c_CFLAGS := -x objective-c
 endif
 
+# In-house: System::loadLibraryPointer maps a native library from an image in
+# memory instead of a file. That is done by MemoryModulePP, compiled into
+# java.dll from the libmemorymodule submodule (Windows x64 and arm64 only; the
+# submodule has no other configuration). See inhouse/loadlibrarypointer.
+BUILD_LIBJAVA_MEMORYMODULE_SRC :=
+BUILD_LIBJAVA_LINK_TYPE :=
+BUILD_LIBJAVA_CXXFLAGS_windows :=
+ifeq ($(call isTargetOs, windows), true)
+  BUILD_LIBJAVA_MEMORYMODULE_SRC := libmemorymodule/MemoryModule
+  # C++ sources: link java.dll as C++ so the C++ runtime is pulled in
+  BUILD_LIBJAVA_LINK_TYPE := C++
+  # Static-library build of MemoryModulePP, as its own project defines it; it
+  # initializes on first use rather than from DllMain (_HAS_AUTO_INITIALIZE
+  # deliberately not defined). wchar_t is a real type in these sources. The
+  # SDK's default Windows version rather than the JDK's 0x0602: phnt only
+  # leaves the structures a recent SDK defines to the SDK when NTDDI_VERSION
+  # is current, and the JDK value makes it define its own copies instead.
+  BUILD_LIBJAVA_CXXFLAGS_windows := -D_LIB -D_MEMORY_MODULE -Zc:wchar_t -U_WIN32_WINNT
+endif
+
+# MemoryModulePP's build stamp is __DATE__ " " __TIME__ (its diagnostic for
+# "is the DLL in this process the one I just built"). Reproducible builds warn
+# about that (C5048) and the macro cannot be overridden, so the warning is
+# disabled for that one file.
 $(eval $(call SetupJdkLibrary, BUILD_LIBJAVA, \
     NAME := java, \
     OPTIMIZATION := HIGH, \
+    EXTRA_SRC := $(BUILD_LIBJAVA_MEMORYMODULE_SRC), \
+    LINK_TYPE := $(BUILD_LIBJAVA_LINK_TYPE), \
+    CXXFLAGS_windows := $(BUILD_LIBJAVA_CXXFLAGS_windows), \
+    DISABLED_WARNINGS_microsoft_Diagnostics.cpp := 5048, \
     jdk_util.c_CFLAGS := $(VERSION_CFLAGS), \
     ProcessImpl_md.c_CFLAGS := $(VERSION_CFLAGS), \
     java_props_md.c_CFLAGS := \
