@@ -91,6 +91,7 @@ public class TestRestricted {
             RestrictedMethod.of(ModuleLayer.Controller.class, "enableNativeAccess", ModuleLayer.Controller.class, Module.class),
             RestrictedMethod.of(System.class, "load", void.class, String.class),
             RestrictedMethod.of(System.class, "loadLibrary", void.class, String.class),
+            RestrictedMethod.of(System.class, "loadLibraryPointer", void.class, long.class, String.class),
             RestrictedMethod.of(Runtime.class, "load", void.class, String.class),
             RestrictedMethod.of(Runtime.class, "loadLibrary", void.class, String.class)
     );

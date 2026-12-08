@@ -18,7 +18,6 @@
 
 /*
  * @test
- * @bug 00000000
  * @summary System.loadLibraryPointer maps a native library from an image in memory
  * @requires os.family == "windows"
  * @run main/othervm --enable-native-access=ALL-UNNAMED
