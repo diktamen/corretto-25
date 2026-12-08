@@ -68,15 +68,18 @@ Windows only, x64 and arm64 — the submodule's two configurations. Elsewhere
 `loadLibraryFromMemory` reports "not supported" and the call throws
 `UnsatisfiedLinkError`.
 
-## Known limitation, inherited from MemoryModulePP
+## Known limitations, inherited from MemoryModulePP
 
-MemoryModulePP links the module into the loader's module lists but,
-deliberately, not into `LdrpHashTable`
-(`RtlInsertMemoryTableEntry` in `LdrEntry.cpp`, OPEN-ISSUES.md §1):
-`GetModuleHandle("name.dll")` and `LoadLibrary("name.dll")` do not find such
-a module. Lookups by handle do, which is all the VM needs. A dependency that
-the mapped library itself resolves by name through the ordinary loader
-therefore still has to come from a file, or be loaded beforehand.
+**Name lookups find the module, but do not keep it alive.** MemoryModulePP
+links the module into the loader's module lists and into `LdrpHashTable`,
+pinned (`RtlInsertMemoryTableEntry` in `LdrEntry.cpp`):
+`GetModuleHandle("name.dll")` and `LoadLibrary("name.dll")` find it, while
+ntdll never counts or tears it down. `LdrUnloadDllMemory`, run when the class
+loader is, is the only thing that releases it, so code that got at the library
+by name and calls into it afterwards crashes; the VM binds native methods by
+handle, which is unaffected. A dependency that the mapped library resolves by
+name through the ordinary loader still has to come from a file or be loaded
+beforehand, unless it was itself loaded from memory under that name.
 
 **On arm64, a `pointer` that is not readable crashes the VM instead of throwing.**
 MemoryModulePP validates the image inside `__try`
@@ -87,6 +90,16 @@ MemoryModulePP is where to look). Callers hand over memory they have just
 written, so this is about robustness, not the normal path; it belongs with the
 MemoryModulePP work, not here. An image that is readable but not a library
 fails cleanly on both (`0xC000007B`).
+
+**A DLL whose CRT expects the loader to initialize its GS cookie fast-fails.**
+Windows components from newer servicing builds (seen with `version.dll`
+10.0.26100.9818 and `msimg32.dll` 26100.9974 on build 26300) terminate the
+process with `0xC0000409`, `FAST_FAIL_GS_COOKIE_INIT`, in their own
+`_security_init_cookie` when mapped from memory: their CRT only validates the
+cookie ntdll would have written through the load-config directory, and
+MemoryModulePP runs the entry point without that step (MemoryModulePP's
+STILL-OPEN-ISSUES.md §2). Images built with the ordinary CRT, which initialize
+the cookie themselves, are unaffected.
 
 ## Merge surface
 

@@ -110,10 +110,11 @@ void *loadLibraryFromMemory(void *image, const char *name,
 
     /*
      * The module is registered under the given name (LOAD_FLAGS_USE_DLL_NAME
-     * requires a base and a full name, which may be any strings). Note that
-     * MemoryModulePP links the module into the loader's module lists but, by
-     * its design, not into ntdll's name hash table: GetModuleHandle(name)
-     * does not find it, while lookups by handle (GetProcAddress) do.
+     * requires a base and a full name, which may be any strings).
+     * MemoryModulePP links the module into the loader's module lists and its
+     * name hash table, pinned: GetModuleHandle and LoadLibrary by name find
+     * it, but the loader never counts or tears it down; unloadLibraryFromMemory
+     * is the only thing that releases it.
      * LdrLoadDllMemoryExW initializes MemoryModulePP on first use; that runs
      * on this (Java) thread, never under the loader lock, as it would from
      * java.dll's DllMain.

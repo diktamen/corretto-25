@@ -1707,9 +1707,13 @@ public final class System {
      * loads more than one copy of the same library, as {@code load} does from
      * distinct files, must give each copy its own name.
      * <p>
-     * Note that the Windows loader's name-based lookups do not see libraries
-     * loaded this way ({@code GetModuleHandle} by name); lookups by handle,
-     * which is what the VM uses to bind native methods, do.
+     * The Windows loader's name-based lookups find the library under
+     * {@code name} ({@code GetModuleHandle} and {@code LoadLibrary} by name),
+     * but it is pinned there: {@code LoadLibrary} by name does not keep it
+     * loaded, and it is unloaded when its class loader is, whatever the
+     * loader counted. Code that holds a name-based handle must expect it to
+     * become invalid then. The VM binds native methods by handle, which is
+     * unaffected.
      *
      * @param      pointer   the address of the library image in native memory
      * @param      name      the name to register the library under
