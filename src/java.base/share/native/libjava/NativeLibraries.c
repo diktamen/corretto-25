@@ -32,6 +32,7 @@
 #include "jlong.h"
 #include "jvm.h"
 #include "jdk_internal_loader_NativeLibraries.h"
+#include "NativeLibraryMemory.h"
 
 typedef jint (JNICALL *JNI_OnLoad_t)(JavaVM *, void *);
 typedef void (JNICALL *JNI_OnUnload_t)(JavaVM *, void *);
@@ -95,20 +96,39 @@ static void *findJniFunction(JNIEnv *env, void *handle,
 }
 
 /*
+ * Undo JVM_LoadLibrary or loadLibraryFromMemory, whichever produced the
+ * handle. Built-in libraries are linked into the VM and never unloaded.
+ */
+static void unloadLibrary(void *handle, jboolean isBuiltin, jboolean fromMemory) {
+    if (isBuiltin) {
+        return;
+    }
+    if (fromMemory) {
+        unloadLibraryFromMemory(handle);
+    } else {
+        JVM_UnloadLibrary(handle);
+    }
+}
+
+/*
  * Class:     jdk_internal_loader_NativeLibraries
  * Method:    load
- * Signature: (Ljdk/internal/loader/NativeLibraries/NativeLibraryImpl;Ljava/lang/String;ZZ)Z
+ * Signature: (Ljdk/internal/loader/NativeLibraries/NativeLibraryImpl;Ljava/lang/String;ZZJ)Z
+ *
+ * A non-zero pointer gives the address of the library image in memory to map
+ * instead of loading "name" from a file (System::loadLibraryPointer).
  */
 JNIEXPORT jboolean JNICALL
 Java_jdk_internal_loader_NativeLibraries_load
   (JNIEnv *env, jclass cls, jobject lib, jstring name,
-   jboolean isBuiltin, jboolean throwExceptionIfFail)
+   jboolean isBuiltin, jboolean throwExceptionIfFail, jlong pointer)
 {
     const char *cname;
     jint jniVersion;
     jthrowable cause;
     void * handle;
     jboolean loaded = JNI_FALSE;
+    jboolean fromMemory = (pointer != 0);
 
     if (!initIDs(env))
         return JNI_FALSE;
@@ -116,7 +136,17 @@ Java_jdk_internal_loader_NativeLibraries_load
     cname = JNU_GetStringPlatformChars(env, name, 0);
     if (cname == 0)
         return JNI_FALSE;
-    handle = isBuiltin ? procHandle : JVM_LoadLibrary(cname, throwExceptionIfFail);
+    if (fromMemory) {
+        char ebuf[1024];
+        handle = loadLibraryFromMemory(jlong_to_ptr(pointer), cname, ebuf, sizeof ebuf);
+        if (handle == NULL && throwExceptionIfFail) {
+            char msg[1024];
+            jio_snprintf(msg, sizeof msg, "%s: %s", cname, ebuf);
+            JNU_ThrowByName(env, "java/lang/UnsatisfiedLinkError", msg);
+        }
+    } else {
+        handle = isBuiltin ? procHandle : JVM_LoadLibrary(cname, throwExceptionIfFail);
+    }
     if (handle) {
         JNI_OnLoad_t JNI_OnLoad;
         JNI_OnLoad = (JNI_OnLoad_t)findJniFunction(env, handle,
@@ -134,9 +164,7 @@ Java_jdk_internal_loader_NativeLibraries_load
         if (cause) {
             (*env)->ExceptionClear(env);
             (*env)->Throw(env, cause);
-            if (!isBuiltin) {
-                JVM_UnloadLibrary(handle);
-            }
+            unloadLibrary(handle, isBuiltin, fromMemory);
             goto done;
         }
 
@@ -147,9 +175,7 @@ Java_jdk_internal_loader_NativeLibraries_load
                          "unsupported JNI version 0x%08X required by %s",
                          jniVersion, cname);
             JNU_ThrowByName(env, "java/lang/UnsatisfiedLinkError", msg);
-            if (!isBuiltin) {
-                JVM_UnloadLibrary(handle);
-            }
+            unloadLibrary(handle, isBuiltin, fromMemory);
             goto done;
         }
         (*env)->SetIntField(env, lib, jniVersionID, jniVersion);
@@ -174,11 +200,14 @@ Java_jdk_internal_loader_NativeLibraries_load
 /*
  * Class:     jdk_internal_loader_NativeLibraries
  * Method:    unload
- * Signature: (Ljava/lang/String;ZJ)V
+ * Signature: (Ljava/lang/String;ZJZ)V
+ *
+ * fromMemory is set when the library was mapped by loadLibraryFromMemory.
  */
 JNIEXPORT void JNICALL
 Java_jdk_internal_loader_NativeLibraries_unload
-(JNIEnv *env, jclass cls, jstring name, jboolean isBuiltin, jlong address)
+(JNIEnv *env, jclass cls, jstring name, jboolean isBuiltin, jlong address,
+ jboolean fromMemory)
 {
     void *handle;
     JNI_OnUnload_t JNI_OnUnload;
@@ -200,9 +229,7 @@ Java_jdk_internal_loader_NativeLibraries_unload
         (*env)->GetJavaVM(env, &jvm);
         (*JNI_OnUnload)(jvm, NULL);
     }
-    if (!isBuiltin) {
-        JVM_UnloadLibrary(handle);
-    }
+    unloadLibrary(handle, isBuiltin, fromMemory);
     JNU_ReleaseStringPlatformChars(env, name, cname);
 }
 

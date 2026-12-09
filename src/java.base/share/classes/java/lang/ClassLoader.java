@@ -2248,6 +2248,18 @@ public abstract class ClassLoader {
         }
         throw new UnsatisfiedLinkError("Can't load library: " + file);
     }
+
+    // Invoked in the java.lang.System class to implement loadLibraryPointer.
+    static NativeLibrary loadLibraryPointer(Class<?> fromClass, long pointer, String name) {
+        ClassLoader loader = (fromClass == null) ? null : fromClass.getClassLoader();
+        NativeLibraries libs = loader != null ? loader.libraries : BootLoader.getNativeLibraries();
+        NativeLibrary nl = libs.loadLibrary(fromClass, name, pointer);
+        if (nl != null) {
+            return nl;
+        }
+        throw new UnsatisfiedLinkError("Can't load library from memory: " + name);
+    }
+
     static NativeLibrary loadLibrary(Class<?> fromClass, String name) {
         ClassLoader loader = (fromClass == null) ? null : fromClass.getClassLoader();
         if (loader == null) {

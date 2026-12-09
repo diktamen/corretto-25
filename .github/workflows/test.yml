@@ -132,6 +132,11 @@ jobs:
     steps:
       - name: 'Checkout the JDK source'
         uses: actions/checkout@v6
+        with:
+          # In-house: the Windows libjava is compiled from the
+          # src/java.base/windows/native/libmemorymodule submodule; keep the
+          # test tree identical to the build tree (public repo, no extra token)
+          submodules: recursive
 
       - name: 'Get MSYS2'
         uses: ./.github/actions/get-msys2

@@ -1,0 +1,3 @@
+[submodule "src/java.base/windows/native/libmemorymodule"]
+	path = src/java.base/windows/native/libmemorymodule
+	url = git@github.com:diktamen/MemoryModulePP.git

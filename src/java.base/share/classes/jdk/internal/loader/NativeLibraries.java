@@ -126,7 +126,28 @@ public final class NativeLibraries {
                 return null;
             }
         }
-        return loadLibrary(fromClass, name, isBuiltin);
+        return loadLibrary(fromClass, name, isBuiltin, 0);
+    }
+
+    /**
+     * Loads a native library from an image in memory instead of from a file
+     * (System::loadLibraryPointer). The image only needs to be readable for the
+     * duration of this call.
+     *
+     * <p> The name identifies the library the way the canonical path does for a
+     * library loaded from a file: it is registered with the native loader under
+     * that name, and may be loaded by one class loader only. A caller loading
+     * more than one copy of a library, as System::load does with distinct
+     * extracted files, must use distinct names.
+     *
+     * @param fromClass the caller class calling System::loadLibraryPointer
+     * @param name      the name to register the library under
+     * @param pointer   address of the library image in native memory
+     * @throws UnsatisfiedLinkError if the library cannot be loaded from the image,
+     *      or has already been loaded and registered in another NativeLibraries
+     */
+    public NativeLibrary loadLibrary(Class<?> fromClass, String name, long pointer) {
+        return loadLibrary(fromClass, name, false, pointer);
     }
 
     /**
@@ -135,10 +156,11 @@ public final class NativeLibraries {
      * @param fromClass the caller class calling System::loadLibrary
      * @param name      library name
      * @param isBuiltin built-in library
+     * @param pointer   address of the library image in memory, or 0 to load "name" from a file
      * @throws UnsatisfiedLinkError if the native library has already been loaded
      *      and registered in another NativeLibraries
      */
-    private NativeLibrary loadLibrary(Class<?> fromClass, String name, boolean isBuiltin) {
+    private NativeLibrary loadLibrary(Class<?> fromClass, String name, boolean isBuiltin, long pointer) {
         ClassLoader loader = (fromClass == null) ? null : fromClass.getClassLoader();
         if (this.loader != loader) {
             throw new InternalError(fromClass.getName() + " not allowed to load library");
@@ -180,7 +202,7 @@ public final class NativeLibraries {
                 }
             }
 
-            NativeLibraryImpl lib = new NativeLibraryImpl(fromClass, name, isBuiltin);
+            NativeLibraryImpl lib = new NativeLibraryImpl(fromClass, name, isBuiltin, pointer);
             // load the native library
             NativeLibraryContext.push(lib);
             try {
@@ -280,6 +302,10 @@ public final class NativeLibraries {
         final String name;
         // Indicates if the native library is linked into the VM
         final boolean isBuiltin;
+        // Address of the library image in memory, when loaded from there
+        // (System::loadLibraryPointer); 0 when loaded from a file. The image
+        // itself is only read while loading; this says which loader unloads.
+        final long pointer;
 
         // opaque handle to native library, used in native code.
         long handle;
@@ -287,9 +313,14 @@ public final class NativeLibraries {
         int jniVersion;
 
         NativeLibraryImpl(Class<?> fromClass, String name, boolean isBuiltin) {
+            this(fromClass, name, isBuiltin, 0);
+        }
+
+        NativeLibraryImpl(Class<?> fromClass, String name, boolean isBuiltin, long pointer) {
             this.fromClass = fromClass;
             this.name = name;
             this.isBuiltin = isBuiltin;
+            this.pointer = pointer;
         }
 
         @Override
@@ -307,7 +338,7 @@ public final class NativeLibraries {
          * when this class loader becomes phantom reachable.
          */
         private Runnable unloader() {
-            return new Unloader(name, handle, isBuiltin);
+            return new Unloader(name, handle, isBuiltin, pointer != 0);
         }
 
         /*
@@ -318,7 +349,10 @@ public final class NativeLibraries {
                 throw new InternalError("Native library " + name + " has been loaded");
             }
 
-            return load(this, name, isBuiltin, throwExceptionIfFail());
+            // An image in memory has no file whose existence could make the
+            // failure silent, so report why it could not be mapped.
+            boolean reportFailure = pointer != 0 || throwExceptionIfFail();
+            return load(this, name, isBuiltin, reportFailure, pointer);
         }
 
         private boolean throwExceptionIfFail() {
@@ -334,7 +368,7 @@ public final class NativeLibraries {
          * Close this native library.
          */
         void close() {
-            unload(name, isBuiltin, handle);
+            unload(name, isBuiltin, handle, pointer != 0);
         }
     }
 
@@ -351,8 +385,10 @@ public final class NativeLibraries {
         final String name;
         final long handle;
         final boolean isBuiltin;
+        // the library was mapped from an image in memory
+        final boolean fromMemory;
 
-        Unloader(String name, long handle, boolean isBuiltin) {
+        Unloader(String name, long handle, boolean isBuiltin, boolean fromMemory) {
             if (handle == 0) {
                 throw new IllegalArgumentException(
                         "Invalid handle for native library " + name);
@@ -361,6 +397,7 @@ public final class NativeLibraries {
             this.name = name;
             this.handle = handle;
             this.isBuiltin = isBuiltin;
+            this.fromMemory = fromMemory;
         }
 
         @Override
@@ -373,7 +410,7 @@ public final class NativeLibraries {
                 }
                 NativeLibraryContext.push(UNLOADER);
                 try {
-                    unload(name, isBuiltin, handle);
+                    unload(name, isBuiltin, handle, fromMemory);
                 } finally {
                     NativeLibraryContext.pop();
                 }
@@ -520,17 +557,21 @@ public final class NativeLibraries {
      * If the given library cannot be loaded for any reason,
      * if throwExceptionIfFail is false, then this method returns false;
      * otherwise, UnsatisfiedLinkError will be thrown.
+     * A non-zero pointer gives the address of the library image in memory to
+     * map instead of loading "name" from a file.
      *
      * JNI FindClass expects the caller class if invoked from JNI_OnLoad
      * and JNI_OnUnload is NativeLibrary class.
      */
     private static native boolean load(NativeLibraryImpl impl, String name,
                                        boolean isBuiltin,
-                                       boolean throwExceptionIfFail);
+                                       boolean throwExceptionIfFail,
+                                       long pointer);
     /*
      * Unload the named library.  JNI_OnUnload, if present, will be invoked
-     * before the native library is unloaded.
+     * before the native library is unloaded.  fromMemory is set when the
+     * library was mapped from an image in memory rather than loaded from a file.
      */
-    private static native void unload(String name, boolean isBuiltin, long handle);
+    private static native void unload(String name, boolean isBuiltin, long handle, boolean fromMemory);
     private static native String findBuiltinLib(String name);
 }

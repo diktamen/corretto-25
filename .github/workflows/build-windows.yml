@@ -140,6 +140,10 @@ jobs:
     steps:
       - name: 'Checkout the JDK source'
         uses: actions/checkout@v6
+        with:
+          # In-house: src/java.base/windows/native/libmemorymodule is a submodule
+          # (public repo, diktamen/MemoryModulePP) compiled into java.dll
+          submodules: recursive
 
       - name: 'Get MSYS2'
         uses: ./.github/actions/get-msys2
