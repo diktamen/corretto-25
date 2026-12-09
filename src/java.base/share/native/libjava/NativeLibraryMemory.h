@@ -16,6 +16,8 @@
 
 #include <stddef.h>
 
+#ifdef _WIN32
+
 /*
  * Map the library image at "image" (the PE file contents, which only needs to
  * be readable for the duration of the call) and return its handle, or NULL
@@ -27,7 +29,7 @@ void *loadLibraryFromMemory(void *image, const char *name,
 /* Undo loadLibraryFromMemory for a handle it returned. */
 void unloadLibraryFromMemory(void *handle);
 
-#ifndef _WIN32
+#else /* !_WIN32 */
 
 #include <stdio.h>
 
@@ -44,6 +46,6 @@ static inline void unloadLibraryFromMemory(void *handle) {
     (void)handle;
 }
 
-#endif /* !_WIN32 */
+#endif /* _WIN32 */
 
 #endif /* _NATIVE_LIBRARY_MEMORY_H */
