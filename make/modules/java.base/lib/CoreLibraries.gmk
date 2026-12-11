@@ -69,7 +69,14 @@ ifeq ($(call isTargetOs, windows), true)
   # SDK's default Windows version rather than the JDK's 0x0602: phnt only
   # leaves the structures a recent SDK defines to the SDK when NTDDI_VERSION
   # is current, and the JDK value makes it define its own copies instead.
-  BUILD_LIBJAVA_CXXFLAGS_windows := -D_LIB -D_MEMORY_MODULE -Zc:wchar_t -U_WIN32_WINNT
+  #
+  # MMPP_NAMESPACE keeps this copy to itself. Every MemoryModulePP copy in a
+  # process otherwise finds the others through a shared named section and
+  # adopts the first one's state, static linking or not, so jnidispatch's copy,
+  # the launcher's, or one a plugin brings would break this one or be broken by
+  # it whenever their versions differ. See MmpNamespace.h in the submodule.
+  BUILD_LIBJAVA_CXXFLAGS_windows := -D_LIB -D_MEMORY_MODULE -DMMPP_NAMESPACE=Jdk \
+      -Zc:wchar_t -U_WIN32_WINNT
 endif
 
 # MemoryModulePP's build stamp is __DATE__ " " __TIME__ (its diagnostic for
